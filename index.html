@@ -1,125 +1,151 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nova Chrome – Extension Futuriste</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: "Orbitron", sans-serif;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Chrome – Téléchargement</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Orbitron', sans-serif; }
 
-    body {
-      background: radial-gradient(circle at center, #050505, #000);
-      color: #00eaff;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      overflow: hidden;
-    }
+body {
+  background: radial-gradient(circle at center, #050505, #000);
+  color: #00eaff;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  overflow:hidden;
+}
 
-    h1 {
-      font-size: 3em;
-      letter-spacing: 3px;
-      text-shadow: 0 0 20px #00eaff, 0 0 40px #00eaff;
-      animation: pulse 2s infinite;
-    }
+h1 {
+  font-size:3em;
+  letter-spacing:3px;
+  text-shadow:0 0 20px #00eaff,0 0 40px #00eaff;
+  margin-bottom:20px;
+  animation:pulse 2s infinite;
+}
 
-    @keyframes pulse {
-      0%, 100% { text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff; }
-      50% { text-shadow: 0 0 20px #00ffff, 0 0 60px #00eaff; }
-    }
+@keyframes pulse {
+  0%,100% { text-shadow:0 0 10px #00eaff,0 0 20px #00eaff; }
+  50% { text-shadow:0 0 20px #00ffff,0 0 60px #00eaff; }
+}
 
-    p {
-      margin: 20px 0;
-      font-size: 1.2em;
-      color: #b8ffff;
-      text-align: center;
-      max-width: 600px;
-    }
+p {
+  margin-bottom:40px;
+  font-size:1.2em;
+  color:#b8ffff;
+  text-align:center;
+  max-width:600px;
+}
 
-    .btn {
-      display: inline-block;
-      padding: 15px 40px;
-      font-size: 1.3em;
-      color: #000;
-      background: #00eaff;
-      border: none;
-      border-radius: 50px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: 0.3s;
-      box-shadow: 0 0 20px #00eaff;
-    }
+.btn {
+  display:inline-block;
+  padding:15px 40px;
+  font-size:1.3em;
+  color:#000;
+  background:#00eaff;
+  border:none;
+  border-radius:50px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  cursor:pointer;
+  text-decoration:none;
+  transition:0.3s;
+  box-shadow:0 0 20px #00eaff;
+}
 
-    .btn:hover {
-      background: #00ffff;
-      box-shadow: 0 0 30px #00ffff, 0 0 60px #00ffff;
-      transform: scale(1.05);
-    }
+.btn:hover {
+  background:#00ffff;
+  box-shadow:0 0 30px #00ffff,0 0 60px #00ffff;
+  transform:scale(1.05);
+}
 
-    /* Particules légères */
-    canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: -1;
-    }
-  </style>
+canvas { position:absolute; top:0; left:0; z-index:-1; }
+</style>
 </head>
 <body>
-  <canvas id="particles"></canvas>
-  <h1>Nova Chrome</h1>
-  <p>L’extension futuriste qui transforme ton navigateur.</p>
-  <a class="btn" href="nova_chrome.zip" download>Télécharger</a>
+<canvas id="particles"></canvas>
+<h1>Nova Chrome</h1>
+<p>Télécharge ton extension futuriste directement !</p>
+<button id="downloadBtn" class="btn">Télécharger Nova Chrome</button>
 
-  <script>
-    // Fond animé simple
-    const canvas = document.getElementById("particles");
-    const ctx = canvas.getContext("2d");
-    let particles = [];
+<!-- JSZip CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
+<script>
+// ---- Particules futuristes ----
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+let particles = [];
+function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+window.addEventListener("resize", resize);
+resize();
+for(let i=0;i<60;i++){
+  particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+1,dx:(Math.random()-0.5)*0.5,dy:(Math.random()-0.5)*0.5});
+}
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#00eaff";
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+    p.x+=p.dx;
+    p.y+=p.dy;
+    if(p.x<0||p.x>canvas.width)p.dx*=-1;
+    if(p.y<0||p.y>canvas.height)p.dy*=-1;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
 
-    window.addEventListener("resize", resize);
-    resize();
+// ---- Génération automatique du ZIP ----
+document.getElementById("downloadBtn").addEventListener("click", async()=>{
+  const zip = new JSZip();
 
-    for (let i = 0; i < 60; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 2 + 1,
-        dx: (Math.random() - 0.5) * 0.5,
-        dy: (Math.random() - 0.5) * 0.5
-      });
-    }
+  // manifest.json
+  const manifest = {
+    "manifest_version":3,
+    "name":"Nova Chrome 😎",
+    "version":"1.0",
+    "description":"Une extension pour rendre Chrome plus stylé",
+    "action": {
+      "default_popup":"popup.html",
+      "default_icon":{"128":"icon.png"}
+    },
+    "chrome_url_overrides":{"newtab":"newtab.html"}
+  };
+  zip.file("manifest.json", JSON.stringify(manifest, null, 2));
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#00eaff";
-      particles.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        p.x += p.dx;
-        p.y += p.dy;
-        if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
-      });
-      requestAnimationFrame(draw);
-    }
+  // newtab.html
+  const newtabHTML = `<!DOCTYPE html>
+<html>
+<head><title>Nova Chrome</title></head>
+<body><h1>Bienvenue sur Nova Chrome 😎</h1></body>
+</html>`;
+  zip.file("newtab.html", newtabHTML);
 
-    draw();
-  </script>
+  // popup.html
+  const popupHTML = `<!DOCTYPE html>
+<html>
+<head><title>Popup Nova Chrome</title></head>
+<body><h2>Popup fonctionne ✅</h2></body>
+</html>`;
+  zip.file("popup.html", popupHTML);
+
+  // icon.png (placeholder vide)
+  const iconBlob = new Blob([], {type:"image/png"});
+  zip.file("icon.png", iconBlob);
+
+  // Générer et télécharger
+  const content = await zip.generateAsync({type:"blob"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(content);
+  link.download = "nova_chrome.zip";
+  link.click();
+});
+</script>
 </body>
 </html>
